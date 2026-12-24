@@ -40,7 +40,7 @@ Session/auth machinery is in `app/controllers/concerns/authentication.rb` (inclu
 
 ### Users, roles, and settings
 
-`User` has a `role` enum (`viewer: 0, editor: 1, admin: 2`); `ApplicationPolicy` gates `create?`/`destroy?` to admin only and `update?` to admin-or-editor. Admin user management is folded into `Admin::SettingsController#show` (lists all users) rather than having its own index — `Admin::UsersController` only has `create`/`edit`/`update`/`destroy`, all redirecting back to `admin_settings_path`. `update` supports both classic HTML redirects and turbo-stream responses (replaces the `user_#{id}` row partial, closes the role-edit modal, appends a `ToastComponent` flash). New users get a random password plus a `PasswordsMailer.reset` email rather than a set-your-own-password flow at creation. Runtime-tunable settings (`mpesa_mode`, `mpesa_business_number`, `session_timeout`) live on the `Setting` model/table, not `Rails.application.config` or credentials.
+`User` has a `role` enum (`viewer: 0, editor: 1, admin: 2`); `ApplicationPolicy` gates `create?`/`destroy?` to admin only and `update?` to admin-or-editor. Admin user management is folded into `Admin::SettingsController#show` (lists all users) rather than having its own index — `Admin::UsersController` only has `create`/`edit`/`update`/`destroy`, all redirecting back to `admin_settings_path`. `update` supports both classic HTML redirects and turbo-stream responses (replaces the `user_#{id}` row partial, closes the role-edit modal, appends a `ToastComponent` flash). New users get a random password plus a `PasswordsMailer.reset` email rather than a set-your-own-password flow at creation. Runtime-tunable settings (`mpesa_mode`, `mpesa_business_number`, `session_timeout`, `ticket_design`) live on the `Setting` model/table, not `Rails.application.config` or credentials.
 
 ### Order lifecycle
 
@@ -63,7 +63,7 @@ Buyer flow across `Public::OrdersController`: `new/create` (build order + `order
 
 ### Tickets & PDFs
 
-`TicketPdfGenerator` (`app/services/ticket_pdf_generator.rb`) renders one Prawn page per `Attendee` on a fixed-size event ticket (8.5"x2.5"), with a QR code (`RQRCode`) encoding a link to `admin/verify/:token` used by `Admin::VerificationsController` for door check-in. Ticket sales/revenue math (`tickets_sold`, `tickets_left`, `revenue`) lives on `Ticket`/`Event` models, scoped by `order.status`.
+`TicketPdfGenerator` (`app/services/ticket_pdf_generator.rb`) renders one Prawn page per `Attendee` (8.5"x2.5") in the design chosen by `Setting.ticket_design`. Designs are `TicketDesigns::Base` subclasses registered in `app/services/ticket_designs.rb`, with artwork and fonts in `lib/assets/ticket/`; admins switch and preview them in Settings. See [docs/ticket-designs.md](docs/ticket-designs.md) for adding one. The QR code (`RQRCode`) encodes a link to `admin/verify/:token` used by `Admin::VerificationsController` for door check-in. Ticket sales/revenue math (`tickets_sold`, `tickets_left`, `revenue`) lives on `Ticket`/`Event` models, scoped by `order.status`.
 
 ### UI components
 

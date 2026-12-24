@@ -1,0 +1,27 @@
+<h2 class="text-lg font-bold text-gray-900 mb-4">Ticket Design</h2>
+<p class="text-sm text-gray-500 mb-6">Choose the design used for every ticket PDF sent from now on. Tickets already emailed keep their design, and their QR codes still work.</p>
+<%= form_with url: admin_settings_path, method: :patch, class: "space-y-6" do |f| %>
+  <% TicketDesigns.all.each do |key, design| %>
+    <div class="p-4 border border-gray-200 rounded-lg transition has-checked:border-red-500 has-checked:bg-red-50">
+      <div class="flex items-start justify-between gap-4 mb-4">
+        <label class="flex items-start gap-3 cursor-pointer">
+          <%= f.radio_button :ticket_design, key, checked: ticket_design == key, class: "mt-1 w-4 h-4" %>
+          <span>
+            <span class="block font-bold text-gray-900"><%= design.title %></span>
+            <span class="block text-sm text-gray-500 mt-1"><%= design.description %></span>
+          </span>
+        </label>
+        <%= link_to "Open sample PDF", admin_ticket_design_path(key), target: "_blank", rel: "noopener", class: "text-sm font-medium text-red-600 hover:underline whitespace-nowrap" %>
+      </div>
+      <iframe
+        src="<%= admin_ticket_design_path(key) %>#toolbar=0&navpanes=0&view=Fit"
+        title="Sample of the <%= design.title %> ticket"
+        loading="lazy"
+        class="w-full aspect-[612/180] rounded border border-gray-200 bg-white"
+      ></iframe>
+    </div>
+  <% end %>
+  <div class="flex justify-end pt-8 border-t border-gray-100 mt-8">
+    <%= f.submit "Save Settings", class: "bg-gray-900 text-white px-6 py-2 rounded-lg font-medium hover:bg-black transition cursor-pointer" %>
+  </div>
+<% end %>
