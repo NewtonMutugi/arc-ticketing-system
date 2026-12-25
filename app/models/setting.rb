@@ -29,4 +29,16 @@ class Setting < ApplicationRecord
     setting.value = timeout.to_s
     setting.save!
   end
+
+  # Falls back to the default if the stored design no longer exists
+  def self.ticket_design
+    key = find_by(key: "ticket_design")&.value
+    TicketDesigns.key?(key) ? key : TicketDesigns::DEFAULT
+  end
+
+  def self.ticket_design=(design)
+    setting = find_or_initialize_by(key: "ticket_design")
+    setting.value = design
+    setting.save!
+  end
 end

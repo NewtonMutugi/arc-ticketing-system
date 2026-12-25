@@ -21,6 +21,7 @@ Rails.application.routes.draw do
   namespace :admin do
     root "dashboard#index"
     resource :settings, only: [ :show, :update ]
+    resources :ticket_designs, only: :show, param: :key
     resources :users, only: [ :create, :destroy, :edit, :update ]
 
     # resource :session
